@@ -1,5 +1,8 @@
 // Solana 1H Bar Paper Sprint — deterministic cross-sectional momentum bot.
 // Paper trading only; no network, no clock, no randomness.
+// Revision: closes are appended per batch, so logReturn horizons count
+// observed bars; a symbol with too little history scores near zero and
+// stays out of the top-3 until its window fills.
 //
 // Idea: every 6 bars, rank the 7 assets by a blend of 3h/6h/12h log returns
 // (each scaled by sqrt(horizon) so horizons are comparable), hold the top 3
@@ -24,7 +27,7 @@ const MAX_WEIGHT = 0.24;
 const NO_TRADE_BAND = 0.05;
 const STOP_3H = -0.04;
 const EXIT_SCORE = -0.004;
-const MAX_SLIPPAGE_BPS = 250;
+const MAX_SLIPPAGE_BPS = 250; // hourly bars can gap; impact at this size is tiny
 const LAST_BUY_SEQ = 68; // final window is 72 bars; don't open near the flatten
 
 const closes = new Map<string, number[]>();
